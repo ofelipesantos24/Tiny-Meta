@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiny Meta — Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #EDEFF5;
+    --surface: #FFFFFF;
+    --ink: #14151A;
+    --ink-soft: #6C6F80;
+    --line: #DBDEE8;
+    --primary: #5B5FEF;
+    --primary-soft: #E7E7FD;
+    --coral: #FF6B4A;
+    --mint: #2BD4A0;
+    --amber: #FFB84D;
+    --radius: 20px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(91,95,239,0.10), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(255,107,74,0.08), transparent 40%),
+      var(--bg);
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 16px 80px;
+  }
+
+  /* ---- Header / brand ---- */
+  .brandbar{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .blockmark{ width:26px; height:26px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; }
+  .blockmark span{ border-radius:4px; }
+  .blockmark span:nth-child(1){ background:var(--primary); }
+  .blockmark span:nth-child(2){ background:var(--coral); }
+  .blockmark span:nth-child(3){ background:var(--mint); }
+  .blockmark span:nth-child(4){ background:var(--amber); }
+  .brandname{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:19px; letter-spacing:-0.02em; }
+
+  .tagline{ font-size:13px; color:var(--ink-soft); margin-bottom:28px; text-align:center; max-width:280px; }
+
+  /* ---- Screen switcher ---- */
+  .switcher{
+    display:flex; gap:4px; background:var(--surface); padding:4px;
+    border-radius:999px; border:1px solid var(--line); margin-bottom:28px;
+  }
+  .switcher button{
+    border:none; background:transparent; padding:9px 18px; border-radius:999px;
+    font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:500;
+    color:var(--ink-soft); cursor:pointer; transition:all .2s ease;
+  }
+  .switcher button.active{ background:var(--primary); color:white; }
+
+  /* ---- Phone frame ---- */
+  .phone{
+    width:360px; max-width:92vw; height:740px;
+    background:var(--surface);
+    border-radius:44px;
+    border:8px solid var(--ink);
+    box-shadow:0 30px 60px -20px rgba(20,21,26,0.35);
+    overflow:hidden;
+    position:relative;
+  }
+  .notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:120px; height:22px; background:var(--ink); border-radius:0 0 16px 16px; z-index:10;
+  }
+  .screen{ display:none; height:100%; flex-direction:column; }
+  .screen.active{ display:flex; }
+
+  /* ---- Login screen ---- */
+  .login{ justify-content:center; align-items:center; padding:36px 30px; gap:0; }
+  .login .mark{ width:52px; height:52px; display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:18px; }
+  .login .mark span{ border-radius:8px; }
+  .login .mark span:nth-child(1){ background:var(--primary); }
+  .login .mark span:nth-child(2){ background:var(--coral); }
+  .login .mark span:nth-child(3){ background:var(--mint); }
+  .login .mark span:nth-child(4){ background:var(--amber); }
+  .login h1{ font-family:'Space Grotesk',sans-serif; font-size:24px; margin:0 0 6px; letter-spacing:-0.02em; }
+  .login p.sub{ color:var(--ink-soft); font-size:13.5px; margin:0 0 28px; text-align:center; }
+  .field{ width:100%; margin-bottom:12px; }
+  .field label{ display:block; font-size:11.5px; font-family:'JetBrains Mono',monospace; color:var(--ink-soft); margin-bottom:6px; }
+  .field input{
+    width:100%; padding:13px 14px; border-radius:12px; border:1.5px solid var(--line);
+    font-family:'Inter',sans-serif; font-size:14px; background:#FAFBFD; color:var(--ink);
+  }
+  .field input:focus{ outline:none; border-color:var(--primary); }
+  .btn-primary{
+    width:100%; padding:14px; border:none; border-radius:12px; background:var(--ink);
+    color:white; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14.5px;
+    margin-top:10px; cursor:pointer;
+  }
+  .switch-link{ margin-top:18px; font-size:13px; color:var(--ink-soft); }
+  .switch-link b{ color:var(--primary); font-weight:600; }
+
+  /* ---- Feed screen ---- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:24px 18px 14px; border-bottom:1px solid var(--line); flex-shrink:0;
+  }
+  .topbar .brand{ display:flex; align-items:center; gap:8px; }
+  .icon-btn{
+    width:34px; height:34px; border-radius:10px; background:var(--primary-soft);
+    display:flex; align-items:center; justify-content:center; color:var(--primary); font-size:15px;
+  }
+  .composer{
+    display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line); flex-shrink:0;
+  }
+  .avatar{
+    width:36px; height:36px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13px; color:white;
+  }
+  .composer input{
+    flex:1; border:1px solid var(--line); background:#FAFBFD; border-radius:999px;
+    padding:10px 16px; font-size:13.5px; font-family:'Inter',sans-serif; color:var(--ink-soft);
+  }
+  .feedlist{ flex:1; overflow-y:auto; padding:8px 0 90px; }
+  .post{ padding:16px 18px; border-bottom:1px solid var(--line); }
+  .post-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .post-name{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13.5px; }
+  .post-time{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ink-soft); }
+  .post-content{ font-size:13.5px; line-height:1.5; color:var(--ink); margin-bottom:12px; }
+  .post-actions{ display:flex; gap:18px; }
+  .post-actions button{
+    background:none; border:none; display:flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink-soft); cursor:pointer; padding:0;
+  }
+  .post-actions button.liked{ color:var(--coral); }
+
+  .bottomnav{
+    position:absolute; bottom:0; left:0; right:0; height:64px; background:var(--surface);
+    border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-around;
+  }
+  .navitem{ display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .navitem .dot{ width:20px; height:20px; border-radius:6px; }
+  .navitem span{ font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--ink-soft); }
+  .navitem.active span{ color:var(--ink); }
+
+  .footnote{ margin-top:26px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-soft); text-align:center; max-width:320px; }
+</style>
+</head>
+<body>
+
+  <div class="brandbar">
+    <div class="blockmark"><span></span><span></span><span></span><span></span></div>
+    <div class="brandname">tiny meta</div>
+  </div>
+  <div class="tagline">protótipo estático — sem conexão com a API ainda</div>
+
+  <div class="switcher">
+    <button class="active" onclick="showScreen('login', this)">entrar</button>
+    <button onclick="showScreen('feed', this)">feed</button>
+  </div>
+
+  <div class="phone">
+    <div class="notch"></div>
+
+    <!-- LOGIN -->
+    <div class="screen active" id="screen-login">
+      <div class="login">
+        <div class="mark"><span></span><span></span><span></span><span></span></div>
+        <h1>tiny meta</h1>
+        <p class="sub">um pedacinho de rede social,<br>construído módulo por módulo.</p>
+
+        <div class="field">
+          <label>E-MAIL</label>
+          <input type="text" placeholder="maria@email.com" readonly>
+        </div>
+        <div class="field">
+          <label>SENHA</label>
+          <input type="password" placeholder="••••••••" readonly>
+        </div>
+        <button class="btn-primary">Entrar</button>
+        <div class="switch-link">Não tem conta? <b>Criar agora</b></div>
+      </div>
+    </div>
+
+    <!-- FEED -->
+    <div class="screen" id="screen-feed">
+      <div class="topbar">
+        <div class="brand">
+          <div class="blockmark" style="width:20px;height:20px;"><span></span><span></span><span></span><span></span></div>
+          <div class="brandname" style="font-size:15px;">tiny meta</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <div class="icon-btn">⌕</div>
+          <div class="icon-btn">♡</div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="avatar" style="background:var(--primary);">M</div>
+        <input type="text" placeholder="No que você está pensando?" readonly>
+      </div>
+
+      <div class="feedlist">
+        <div class="post">
+          <div class="post-head">
+            <div class="avatar" style="width:34px;height:34px;font-size:12px;background:var(--coral);">J</div>
+            <div>
+              <div class="post-name">João Pereira</div>
+              <div class="post-time">há 12 min</div>
+            </div>
+          </div>
+          <div class="post-content">Primeiro post rodando de verdade no Tiny Meta 🎉 API + banco funcionando local.</div>
+          <div class="post-actions">
+            <button class="liked">♥ 8 curtidas</button>
+            <button>💬 2 comentários</button>
+          </div>
+        </div>
+
+        <div class="post">
+          <div class="post-head">
+            <div class="avatar" style="width:34px;height:34px;font-size:12px;background:var(--mint);">A</div>
+            <div>
+              <div class="post-name">Ana Souza</div>
+              <div class="post-time">há 40 min</div>
+            </div>
+          </div>
+          <div class="post-content">Alguém mais migrando o feed pra CQRS? Separar leitura e escrita mudou o jogo aqui.</div>
+          <div class="post-actions">
+            <button>♡ 3 curtidas</button>
+            <button>💬 1 comentário</button>
+          </div>
+        </div>
+
+        <div class="post">
+          <div class="post-head">
+            <div class="avatar" style="width:34px;height:34px;font-size:12px;background:var(--amber);">M</div>
+            <div>
+              <div class="post-name">Maria Silva</div>
+              <div class="post-time">há 2 h</div>
+            </div>
+          </div>
+          <div class="post-content">Timeline com paginação no ar. Próximo módulo: chat em tempo real via WebSocket.</div>
+          <div class="post-actions">
+            <button>♡ 15 curtidas</button>
+            <button>💬 5 comentários</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottomnav">
+        <div class="navitem active"><div class="dot" style="background:var(--primary);"></div><span>feed</span></div>
+        <div class="navitem"><div class="dot" style="background:var(--line);"></div><span>buscar</span></div>
+        <div class="navitem"><div class="dot" style="background:var(--line);"></div><span>chat</span></div>
+        <div class="navitem"><div class="dot" style="background:var(--line);"></div><span>perfil</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="footnote">Módulos representados pelo símbolo: cada quadrado é um serviço do sistema (feed, chat, marketplace, ads) — juntos formam o app.</p>
+
+<script>
+function showScreen(id, btn){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('.switcher button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+
+</body>
+</html>
